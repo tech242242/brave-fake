@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr.SAQIB - VIP OTP Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #8B5CF6;
+      --primary-dark: #7C3AED;
+      --secondary: #06D6A0;
+      --dark: #0F0F23;
+      --darker: #090915;
+      --light: #1A1A2E;
+      --lighter: #242442;
+      --text: #E2E8F0;
+      --text-light: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .glass {
+      background: rgba(15, 15, 35, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .card {
+      background: rgba(26, 26, 46, 0.6);
+      border-radius: 16px;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(139, 92, 246, 0.4);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      font-weight: 600;
+      border: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(6, 214, 160, 0.1);
+      color: var(--secondary);
+      border: 1px solid rgba(6, 214, 160, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(6, 214, 160, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .glow {
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(139, 92, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+    }
+
+    .spinning {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .table-container {
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    /* Custom scrollbar */
+    .table-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .table-container::-webkit-scrollbar-track {
+      background: rgba(15, 15, 35, 0.5);
+      border-radius: 10px;
+    }
+
+    .table-container::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 10px;
+    }
+
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Copy feedback */
+    .copy-feedback {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--secondary);
+      color: var(--darker);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .copy-feedback.hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+
+    /* Number display styles */
+    .number-display {
+      font-family: 'Courier New', monospace;
+      background: rgba(15, 15, 35, 0.5);
+      border-radius: 12px;
+      padding: 15px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .number-display:hover {
+      border-color: var(--primary);
+      background: rgba(15, 15, 35, 0.7);
+    }
+
+    /* OTP Match Highlight */
+    .otp-match {
+      color: #EF4444 !important;
+      font-weight: 700;
+      animation: pulse-red 1.5s infinite;
+    }
+
+    @keyframes pulse-red {
+      0% { text-shadow: 0 0 5px rgba(239, 68, 68, 0.5); }
+      50% { text-shadow: 0 0 15px rgba(239, 68, 68, 0.8); }
+      100% { text-shadow: 0 0 5px rgba(239, 68, 68, 0.5); }
+    }
+
+    /* Modal styles */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 21, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--light);
+      border-radius: 16px;
+      padding: 24px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow-y: auto;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Status indicators */
+    .status-loading {
+      color: var(--primary);
+    }
+
+    .status-success {
+      color: var(--secondary);
+    }
+
+    .status-error {
+      color: #EF4444;
+    }
+
+    /* Animation for table rows */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    /* Country Select Fix */
+    .country-select {
+      background: var(--light);
+      color: var(--text) !important;
+      border: 1px solid var(--lighter);
+    }
+
+    .country-select option {
+      background: var(--light);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4">
+  <!-- Copy Feedback -->
+  <div id="copyFeedback" class="copy-feedback hidden">
+    <div class="flex items-center">
+      <i data-feather="check" class="w-5 h-5 mr-2"></i>
+      <span>Number copied to clipboard!</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- New Header with Title and Buttons -->
+    <header class="flex flex-col lg:flex-row justify-between items-center py-6 gap-6">
+      <div class="text-center lg:text-left">
+        <h1 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-purple-400 to-cyan-300 bg-clip-text text-transparent">
+          🛠 Mr.SAQIB Kit
+        </h1>
+        <p class="text-text-light mt-2">Your all-in-one utility toolbox</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button class="px-4 py-2 btn-outline rounded-lg flex items-center transition duration-200">
+          <i data-feather="share-2" class="w-4 h-4 mr-2"></i>
+          <span>Share</span>
+        </button>
+        <button class="px-4 py-2 btn-primary rounded-lg flex items-center transition duration-200">
+          <i data-feather="tool" class="w-4 h-4 mr-2"></i>
+          <span>Get More Tools</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIP OTP Hub Section -->
+    <div class="card p-6 mb-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <div>
+          <h2 class="text-2xl font-bold flex items-center">
+            <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400 mr-3">
+              <i data-feather="shield" class="w-6 h-6"></i>
+            </div>
+            VIP OTP Hub
+          </h2>
+          <p class="text-text-light mt-1">Secure temporary numbers for verification</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <select id="countrySelect" class="country-select px-4 py-3 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition duration-200">
+            <option value="random">🌍 All Countries</option>
+          </select>
+
+          <button id="generateBtn" class="px-6 py-3 btn-primary rounded-xl flex items-center justify-center transition duration-200 disabled:opacity-50">
+            <i data-feather="refresh-cw" class="w-5 h-5 mr-2"></i>
+            <span>Generate Number</span>
+          </button>
+
+          <button id="refreshSmsBtn" class="px-6 py-3 btn-secondary rounded-xl flex items-center justify-center transition duration-200 disabled:opacity-50">
+            <i id="refreshSmsIcon" data-feather="message-square" class="w-5 h-5 mr-2"></i>
+            <span>Refresh SMS</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="card p-5">
+          <div class="flex items-center">
+            <div class="p-3 rounded-xl bg-purple-500/10 text-purple-400 mr-4">
+              <i data-feather="smartphone" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-text-light text-sm">Available Numbers</p>
+              <p id="availableNumbers" class="text-2xl font-bold">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center">
+            <div class="p-3 rounded-xl bg-cyan-500/10 text-cyan-400 mr-4">
+              <i data-feather="message-square" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-text-light text-sm">Messages Today</p>
+              <p id="messagesCount" class="text-2xl font-bold">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center">
+            <div class="p-3 rounded-xl bg-green-500/10 text-green-400 mr-4">
+              <i data-feather="shield" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-text-light text-sm">Active Services</p>
+              <p id="activeServices" class="text-2xl font-bold">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Number Display Card -->
+      <div class="card p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold flex items-center">
+            <div class="p-2 rounded-lg bg-primary/10 text-primary mr-3">
+              <i data-feather="phone" class="w-5 h-5"></i>
+            </div>
+            Your Temporary Number
+          </h2>
+          <div class="text-text-light text-sm flex items-center">
+            <i data-feather="info" class="w-4 h-4 mr-1"></i>
+            Click to copy
+          </div>
+        </div>
+        
+        <div id="randomNumberDisplay" class="number-display text-center mb-2">
+          <div class="text-text-light text-sm mb-2">Select a country and generate a number</div>
+          <p class="text-3xl md:text-4xl font-bold text-primary">- - - - - - - -</p>
+        </div>
+        
+        <p id="numberError" class="text-red-400 text-center hidden mt-3"></p>
+      </div>
+
+      <!-- SMS Messages Section -->
+      <section class="card overflow-hidden">
+        <div class="p-6 border-b border-lighter">
+          <h2 class="text-xl font-semibold flex items-center">
+            <div class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 mr-3">
+              <i data-feather="inbox" class="w-5 h-5"></i>
+            </div>
+            Recent Messages
+          </h2>
+          <p class="text-text-light text-sm mt-1">Incoming OTP and verification codes</p>
+        </div>
+        
+        <div class="p-4">
+          <div id="smsStatus" class="status-loading text-center py-4">
+            <div class="flex items-center justify-center">
+              <i data-feather="loader" class="w-5 h-5 mr-2 spinning"></i>
+              <span>Loading messages...</span>
+            </div>
+          </div>
+          
+          <div class="table-container">
+            <table class="w-full">
+              <thead class="sticky top-0 bg-light z-10">
+                <tr class="text-left text-text-light text-sm border-b border-lighter">
+                  <th class="pb-3 font-medium pl-4">Time</th>
+                  <th class="pb-3 font-medium">Country / Number</th>
+                  <th class="pb-3 font-medium hidden md:table-cell">Service</th>
+                  <th class="pb-3 font-medium">Message</th>
+                  <th class="pb-3 font-medium pr-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="otpTableBody" class="divide-y divide-lighter">
+                <!-- Rows will be inserted here -->
+              </tbody>
+            </table>
+          </div>
+          
+          <p id="smsError" class="status-error text-center py-4 hidden"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer with Buttons -->
+    <footer class="flex flex-col md:flex-row justify-between items-center py-6 gap-4">
+      <p class="text-text-light text-sm text-center md:text-left">Mr.SAQIB Tool Kit &copy; 2023 - Your all-in-one utility toolbox</p>
+      <div class="flex gap-3">
+        <button class="px-4 py-2 btn-outline rounded-lg flex items-center transition duration-200">
+          <i data-feather="share-2" class="w-4 h-4 mr-2"></i>
+          <span>Share Tool</span>
+        </button>
+        <button class="px-4 py-2 btn-primary rounded-lg flex items-center transition duration-200">
+          <i data-feather="tool" class="w-4 h-4 mr-2"></i>
+          <span>Get More Tools</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- AI Analysis Modal -->
+  <div id="aiModal" class="modal-backdrop" onclick="closeAiModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold flex items-center">
+          <div class="p-2 rounded-lg bg-primary/10 text-primary mr-2">
+            <i data-feather="cpu" class="w-5 h-5"></i>
+          </div>
+          Message Analysis
+        </h3>
+        <button onclick="closeAiModal()" class="text-text-light hover:text-text p-1 rounded-lg transition duration-200">
+          <i data-feather="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div id="aiModalContent" class="text-text space-y-4">
+        <!-- AI result will be injected here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // API Endpoints
+    const CORS_PROXY = "https://corsproxy.io/?"; 
+    const API_NUMBERS = CORS_PROXY + encodeURIComponent("https://www.kamibroken.pw/api/otp?type=numbers");
+    const API_SMS = CORS_PROXY + encodeURIComponent("https://www.kamibroken.pw/api/otp?type=sms&iDisplayLength=10000");
+
+    // UI Element IDs
+    const generateBtn = document.getElementById('generateBtn');
+    const refreshSmsBtn = document.getElementById('refreshSmsBtn');
+    const refreshSmsIcon = document.getElementById('refreshSmsIcon');
+    const countrySelect = document.getElementById('countrySelect');
+    const randomNumberDisplay = document.getElementById('randomNumberDisplay');
+    const otpTableBody = document.getElementById('otpTableBody');
+    const smsStatus = document.getElementById('smsStatus');
+    const numberError = document.getElementById('numberError');
+    const smsError = document.getElementById('smsError');
+    const aiModal = document.getElementById('aiModal');
+    const aiModalContent = document.getElementById('aiModalContent');
+    const copyFeedback = document.getElementById('copyFeedback');
+    
+    // Stats elements
+    const availableNumbersEl = document.getElementById('availableNumbers');
+    const messagesCountEl = document.getElementById('messagesCount');
+    const activeServicesEl = document.getElementById('activeServices');
+    
+    let allNumbersData = [];
+    let currentPhoneNumber = '';
+    let lastThreeDigits = '';
+
+    /**
+     * Utility function to safely extract the country name.
+     */
+    function extractCountryName(groupString) {
+        if (!groupString || typeof groupString !== 'string') return 'Unknown Country';
+        return groupString.split('-')[0].trim();
+    }
+    
+    /**
+     * Masks a phone number (e.g., 1234XXXX890)
+     */
+    function maskNumber(numberStr) {
+        if (!numberStr || typeof numberStr !== 'string' || numberStr.length <= 7) {
+            return numberStr || 'N/A';
+        }
+        const firstFour = numberStr.substring(0, 4);
+        const lastThree = numberStr.substring(numberStr.length - 3);
+        const middleLength = numberStr.length - 7;
+        const middleMask = '×'.repeat(middleLength > 0 ? middleLength : 0);
+        
+        return ${firstFour}${middleMask}${lastThree};
+    }
+
+    /**
+     * Sets the loading state for the SMS refresh button.
+     */
+    function setSmsLoading(isLoading) {
+        refreshSmsBtn.disabled = isLoading;
+        if (isLoading) {
+            refreshSmsBtn.querySelector('span').textContent = 'Loading...';
+            refreshSmsIcon.classList.add('spinning');
+        } else {
+            refreshSmsBtn.querySelector('span').textContent = 'Refresh SMS';
+            refreshSmsIcon.classList.remove('spinning');
+        }
+    }
+
+    /**
+     * Copy phone number to clipboard
+     */
+    function copyPhoneNumber() {
+        if (!currentPhoneNumber) return;
+        
+        navigator.clipboard.writeText(currentPhoneNumber).then(() => {
+            // Show feedback
+            copyFeedback.classList.remove('hidden');
+            setTimeout(() => {
+                copyFeedback.classList.add('hidden');
+            }, 2000);
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+        });
+    }
+
+    /**
+     * Updates the stats cards
+     */
+    function updateStats() {
+        // Update available numbers
+        availableNumbersEl.textContent = allNumbersData.length;
+        
+        // Update messages count and active services from SMS data
+        fetch(API_SMS)
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.aaData) {
+                    const validSMS = data.aaData.filter(row => row.length >= 5 && typeof row[0] === 'string' && row[0].includes('-'));
+                    messagesCountEl.textContent = validSMS.length;
+                    
+                    // Count unique services
+                    const services = new Set();
+                    validSMS.forEach(row => {
+                        if (row[3]) services.add(row[3]);
+                    });
+                    activeServicesEl.textContent = services.size;
+                }
+            })
+            .catch(err => {
+                console.error("Error updating stats:", err);
+            });
+    }
+
+    /**
+     * Fetches the entire list of numbers once and populates the filter.
+     */
+    async function fetchNumbersList() {
+        generateBtn.disabled = true;
+        randomNumberDisplay.innerHTML = `
+            <div class="text-text-light text-sm mb-2">Loading available numbers...</div>
+            <p class="text-3xl md:text-4xl font-bold text-primary">- - - - - - - -</p>
+        `;
+        numberError.classList.add('hidden');
+
+        try {
+            const response = await fetch(API_NUMBERS);
+            if (!response.ok) throw new Error(Network response was not ok (${response.status}));
+            const data = await response.json();
+
+            if (data && data.aaData && data.aaData.length > 0) {
+                allNumbersData = data.aaData.filter(row => row.length > 2 && row[2] && row[2].trim().length > 0);
+                
+                if (allNumbersData.length === 0) {
+                    throw new Error("No valid phone numbers found.");
+                }
+                
+                populateCountryFilter(allNumbersData);
+                updateStats();
+                displayNewNumber(); // Display a random one immediately
+                
+            } else {
+                throw new Error("API data is empty or malformed.");
+            }
+        } catch (error) {
+            console.error("Error fetching number list:", error);
+            randomNumberDisplay.innerHTML = `
+                <div class="text-text-light text-sm mb-2">Error loading numbers</div>
+                <p class="text-xl font-mono font-bold text-red-400">Failed to load</p>
+            `;
+            numberError.textContent = Could not load numbers: ${error.message}.;
+            numberError.classList.remove('hidden');
+        } finally {
+            generateBtn.disabled = false;
+        }
+    }
+    
+    /**
+     * Populates the country select dropdown
+     */
+    function populateCountryFilter(validData) {
+        const countries = [...new Set(validData.map(row => extractCountryName(row[0])))].sort();
+        
+        let countryOptions = '<option value="random">🌍 All Countries</option>';
+        countries.forEach(country => {
+            countryOptions += <option value="${country}">${getFlagEmoji(country)} ${country}</option>;
+        });
+        countrySelect.innerHTML = countryOptions;
+    }
+
+    /**
+     * Gets a flag emoji for a country (simplified version)
+     */
+    function getFlagEmoji(country) {
+        const flagMap = {
+            'USA': '🇺🇸',
+            'UK': '🇬🇧',
+            'Canada': '🇨🇦',
+            'Australia': '🇦🇺',
+            'India': '🇮🇳',
+            'Germany': '🇩🇪',
+            'France': '🇫🇷',
+            'Brazil': '🇧🇷',
+            'Japan': '🇯🇵',
+            'Russia': '🇷🇺'
+        };
+        
+        return flagMap[country] || '🌐';
+    }
+
+    /**
+     * Check if the current number matches any OTP numbers
+     */
+    function checkForOtpMatch() {
+        if (!lastThreeDigits) return false;
+        
+        // Check all SMS messages for matching last 3 digits
+        const smsRows = document.querySelectorAll('#otpTableBody tr');
+        let hasMatch = false;
+        
+        smsRows.forEach(row => {
+            const messageCell = row.querySelector('td:nth-child(4)');
+            if (messageCell) {
+                const message = messageCell.textContent;
+                // Look for the last 3 digits in the message
+                if (message.includes(lastThreeDigits)) {
+                    hasMatch = true;
+                }
+            }
+        });
+        
+        return hasMatch;
+    }
+
+    /**
+     * Displays a new number based on the filter.
+     */
+    function displayNewNumber() {
+        if (allNumbersData.length === 0) {
+            numberError.textContent = 'Number list is empty. Please refresh.';
+            numberError.classList.remove('hidden');
+            return;
+        }
+        
+        const selectedCountry = countrySelect.value;
+        let numberPool = allNumbersData;
+        
+        if (selectedCountry !== 'random') {
+            numberPool = allNumbersData.filter(row => extractCountryName(row[0]) === selectedCountry);
+        }
+        
+        if (numberPool.length === 0) {
+            randomNumberDisplay.innerHTML = `
+                <div class="text-text-light text-sm mb-2">No numbers available</div>
+                <p class="text-xl font-bold text-red-400">Try another country</p>
+            `;
+            numberError.textContent = No numbers available for ${selectedCountry}.;
+            numberError.classList.remove('hidden');
+            return;
+        }
+        
+        numberError.classList.add('hidden');
+        const randomIndex = Math.floor(Math.random() * numberPool.length);
+        const selectedRow = numberPool[randomIndex];
+        
+        const country = extractCountryName(selectedRow[0]);
+        const phoneNumber = selectedRow[2];
+        currentPhoneNumber = phoneNumber;
+        lastThreeDigits = phoneNumber.substring(phoneNumber.length - 3);
+
+        // Check if this number has OTP matches
+        const hasOtpMatch = checkForOtpMatch();
+        const numberClass = hasOtpMatch ? 'otp-match' : 'text-primary';
+
+        randomNumberDisplay.innerHTML = `
+            <div class="text-text-light text-sm mb-2">${country} • Click to copy</div>
+            <p class="text-3xl md:text-4xl font-bold ${numberClass} copy-number">${phoneNumber}</p>
+            ${hasOtpMatch ? '<div class="text-red-400 text-sm mt-2">⚠ This number has received OTP messages</div>' : ''}
+        `;
+        
+        // Add click event to the number display
+        randomNumberDisplay.onclick = copyPhoneNumber;
+    }
+
+    /**
+     * Fetches and displays the list of SMS OTPs with masked numbers.
+     */
+    async function fetchSMS() {
+        setSmsLoading(true);
+        otpTableBody.innerHTML = '';
+        smsStatus.innerHTML = `
+            <div class="flex items-center justify-center">
+                <i data-feather="loader" class="w-5 h-5 mr-2 spinning"></i>
+                <span>Loading messages...</span>
+            </div>
+        `;
+        smsStatus.classList.remove('hidden');
+        smsError.classList.add('hidden');
+
+        try {
+            const response = await fetch(API_SMS);
+            if (!response.ok) throw new Error(Network response was not ok (${response.status}));
+            const data = await response.json();
+
+            if (data && data.aaData) {
+                const validSMS = data.aaData.filter(row => row.length >= 5 && typeof row[0] === 'string' && row[0].includes('-'));
+
+                if (validSMS.length === 0) {
+                    smsStatus.innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-4">
+                            <i data-feather="inbox" class="w-12 h-12 text-text-light mb-2"></i>
+                            <p class="text-text-light">No messages found</p>
+                            <p class="text-text-light text-sm mt-1">Messages will appear here once received</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                validSMS.forEach((row, index) => {
+                    const timestamp = row[0];
+                    const countryGroup = row[1];
+                    const country = extractCountryName(countryGroup);
+                    const phone = row[2];
+                    const maskedPhone = maskNumber(phone);
+                    const service = row[3];
+                    const fullMessage = row[4];
+                    
+                    const formattedMessage = fullMessage.replace(/\n/g, '<br>');
+                    const otpMatch = fullMessage.match(/(\b\d{3}-\d{3}\b|\b\d{3} \d{3}\b|\b\d{3,6}\b)/);
+                    const otpCode = otpMatch ? <span class="font-bold text-secondary">${otpMatch[0]}</span> : 'N/A';
+                    
+                    // Create a safe string for the onclick function
+                    const safeMessage = fullMessage.replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, " ");
+
+                    html += `
+                        <tr class="fade-in hover:bg-lighter/50 transition duration-150" style="animation-delay: ${index * 0.05}s">
+                            <td class="py-4 pl-4 text-sm text-text-light">${timestamp}</td>
+                            <td class="py-4">
+                                <div class="font-medium">${country}</div>
+                                <div class="text-text-light text-sm font-mono">${maskedPhone}</div>
+                            </td>
+                            <td class="py-4 text-text-light hidden md:table-cell">${service || 'Unknown'}</td>
+                            <td class="py-4">
+                                <div class="text-sm">${formattedMessage}</div>
+                                <div class="text-xs text-text-light mt-1">OTP: ${otpCode}</div>
+                            </td>
+                            <td class="py-4 pr-4 text-right">
+                                <button onclick="openAiAnalysis('${safeMessage}')" class="p-2 text-primary hover:bg-primary/10 rounded-lg transition duration-200" title="Analyze message">
+                                    <i data-feather="search" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                otpTableBody.innerHTML = html;
+                feather.replace();
+                smsStatus.classList.add('hidden');
+                updateStats();
+
+                // After loading SMS, check if current number has matches
+                if (currentPhoneNumber) {
+                    const hasOtpMatch = checkForOtpMatch();
+                    const numberElement = randomNumberDisplay.querySelector('.copy-number');
+                    if (numberElement) {
+                        numberElement.className = hasOtpMatch ? 
+                            'text-3xl md:text-4xl font-bold otp-match copy-number' : 
+                            'text-3xl md:text-4xl font-bold text-primary copy-number';
+                        
+                        // Update the warning message
+                        const warningElement = randomNumberDisplay.querySelector('.text-red-400');
+                        if (hasOtpMatch && !warningElement) {
+                            const warningDiv = document.createElement('div');
+                            warningDiv.className = 'text-red-400 text-sm mt-2';
+                            warningDiv.innerHTML = '⚠ This number has received OTP messages';
+                            randomNumberDisplay.appendChild(warningDiv);
+                        } else if (!hasOtpMatch && warningElement) {
+                            warningElement.remove();
+                        }
+                    }
+                }
+
+            } else {
+                throw new Error("SMS API data is empty or malformed.");
+            }
+        } catch (error) {
+            console.error("Error fetching SMS data:", error);
+            smsStatus.classList.add('hidden');
+            smsError.textContent = Could not load messages: ${error.message}.;
+            smsError.classList.remove('hidden');
+        } finally {
+            setSmsLoading(false);
+        }
+    }
+    
+    // --- AI Analysis Functions ---
+    
+    function openAiAnalysis(message) {
+        aiModalContent.innerHTML = `
+            <div class="space-y-4">
+                <div>
+                    <p class="font-semibold text-text-light mb-2">Original Message:</p>
+                    <div class="p-3 bg-dark rounded-lg text-sm">"${message}"</div>
+                </div>
+                <div>
+                    <p class="font-semibold text-text-light mb-2">Analysis:</p>
+                    <div class="p-4 bg-dark rounded-lg text-sm text-center">
+                        <i data-feather="cpu" class="w-8 h-8 mx-auto mb-2 text-primary"></i>
+                        <p class="text-text-light">AI analysis would appear here with a valid API key</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        aiModal.classList.add('show');
+    }
+    
+    function closeAiModal() {
+        aiModal.classList.remove('show');
+    }
+
+    // Initial data load
+    document.addEventListener('DOMContentLoaded', () => {
+        feather.replace(); // Load initial icons
+        fetchNumbersList(); // Fetch number list once
+        fetchSMS(); // Fetch SMS list once
+        
+        // Add event listeners
+        generateBtn.addEventListener('click', displayNewNumber);
+        refreshSmsBtn.addEventListener('click', fetchSMS);
+        
+        // Add click event to number display
+        randomNumberDisplay.addEventListener('click', copyPhoneNumber);
+
+        // Add event listeners for share and get more tools buttons
+        document.querySelectorAll('button').forEach(button => {
+            if (button.textContent.includes('Share') || button.textContent.includes('Share Tool')) {
+                button.addEventListener('click', () => {
+                    // Replace with your actual share URL
+                    const shareUrl = 'https://example.com/share';
+                    window.open(shareUrl, '_blank');
+                });
+            }
+            
+            if (button.textContent.includes('Get More Tools')) {
+                button.addEventListener('click', () => {
+                    // Replace with your actual tools URL
+                    const toolsUrl = 'https://example.com/tools';
+                    window.open(toolsUrl, '_blank');
+                });
+            }
+        });
+    });
+  </script>
+</body>
+</html>
